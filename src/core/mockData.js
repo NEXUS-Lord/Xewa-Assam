@@ -221,34 +221,57 @@ export const INITIAL_DEMO_LISTINGS = [
 ];
 
 const districtServices = [
-  { slug: "tutors", name: "Learning Centre", type: "school tutoring and exam preparation" },
-  { slug: "pg-rooms", name: "Student Rooms", type: "student rooms and shared accommodation" },
-  { slug: "mess-food", name: "Home Tiffin Service", type: "home meals and lunchbox delivery" },
-  { slug: "repair", name: "Home Repair Service", type: "electrical and plumbing repairs" },
-  { slug: "delivery", name: "Local Errand Service", type: "parcel delivery and local errands" },
-  { slug: "other", name: "Community Services", type: "photography and tailoring" }
+  { slug: "tutors", name: "Bright Minds Coaching", type: "Small group classes for secondary and higher secondary students, with weekly practice tests and individual doubt sessions.", price: "₹1,200 / month", hours: "4:00 PM – 8:00 PM, Mon–Sat", photo: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=800&q=80" },
+  { slug: "pg-rooms", name: "Sunrise Student Residence", type: "Furnished shared rooms with study desks, Wi-Fi, filtered drinking water and common kitchen access for students and working residents.", price: "₹4,500 / month", hours: "Visits 10:00 AM – 6:00 PM", photo: "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80" },
+  { slug: "mess-food", name: "Annapurna Home Tiffin", type: "Fresh Assamese lunch and dinner boxes with rice, dal, seasonal vegetables and vegetarian or fish options. Monthly meal plans available.", price: "₹90 / meal", hours: "11:00 AM – 8:30 PM daily", photo: "https://images.unsplash.com/photo-1613292443284-8d10ef9383fe?auto=format&fit=crop&w=800&q=80" },
+  { slug: "repair", name: "QuickFix Electrical & Appliance Care", type: "Home visits for wiring, ceiling fans, refrigerators and washing machines. Diagnosis and repair estimates provided before work begins.", price: "₹250 / visit", hours: "9:00 AM – 7:00 PM, Mon–Sat", photo: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=800&q=80" },
+  { slug: "delivery", name: "Express Parcel & Errands", type: "Local parcel and document delivery, grocery pickup and scheduled errands within the town. Charges depend on distance and parcel size.", price: "From ₹50 / trip", hours: "8:00 AM – 8:00 PM daily", photo: "https://images.unsplash.com/photo-1616401784845-180882ba9ba8?auto=format&fit=crop&w=800&q=80" },
+  { slug: "other", name: "Frame & Thread Studio", type: "Portrait photography, event photos and simple garment alterations. Appointments can be arranged for family functions and school events.", price: "From ₹500 / session", hours: "10:00 AM – 6:30 PM, Tue–Sun", photo: "https://images.unsplash.com/photo-1452587924998-ce544e77cbd8?auto=format&fit=crop&w=800&q=80" }
 ];
+
+const serviceNames = {
+  tutors: ["Bright Minds Coaching", "Pragati Commerce Classes", "Cedar Science Academy", "North Star Tutorials", "Learnwell Study Centre"],
+  "pg-rooms": ["Sunrise Student Residence", "Green Valley Rooms & PG", "Maple House Residence", "Study Stay Hostel", "Comfort Home PG"],
+  "mess-food": ["Annapurna Home Tiffin", "Daily Rice Kitchen", "Heritage Assamese Meals", "Home Plate Lunch Service", "Riverbank Tiffin Kitchen"],
+  repair: ["QuickFix Electrical & Appliance Care", "Reliable Home Repairs", "Cityline AC & Fridge Service", "Spark Electrical Works", "HomeCare Plumbing Services"],
+  delivery: ["Express Parcel & Errands", "Town Route Courier", "Quick Basket Delivery", "Local Link Parcel Service", "Swift Documents & Delivery"],
+  other: ["Frame & Thread Studio", "Focus Event Photography", "Needle & Stitch Tailoring", "Celebration Photo Studio", "Creative Lens Studio"]
+};
+const districtTownNames = {
+  Sonitpur: "Tezpur", Nagaon: "Nagaon town", Baksa: "Mushalpur", Barpeta: "Barpeta town",
+  Bajali: "Pathsala", Biswanath: "Biswanath Chariali", Bongaigaon: "Bongaigaon town",
+  Cachar: "Silchar", Charaideo: "Sonari", Chirang: "Kajalgaon", Darrang: "Mangaldoi",
+  Dhemaji: "Dhemaji town", Dhubri: "Dhubri town", Dibrugarh: "Dibrugarh town",
+  "Dima Hasao": "Haflong", Goalpara: "Goalpara town", Golaghat: "Golaghat town",
+  Hailakandi: "Hailakandi town", Hojai: "Hojai town", Jorhat: "Jorhat town",
+  Kamrup: "Amingaon", "Kamrup Metropolitan": "Guwahati", "Karbi Anglong": "Diphu",
+  Karimganj: "Karimganj town", Kokrajhar: "Kokrajhar town", Lakhimpur: "North Lakhimpur",
+  Majuli: "Garamur", Morigaon: "Morigaon town", Nalbari: "Nalbari town",
+  Sivasagar: "Sivasagar town", "South Salmara-Mancachar": "Hatsingimari",
+  Tinsukia: "Tinsukia town", Tamulpur: "Tamulpur town", Udalguri: "Udalguri town",
+  "West Karbi Anglong": "Hamren"
+};
 
 export const DISTRICT_DEMO_LISTINGS = CITIES.flatMap(city =>
   districtServices.map(service => ({
-    id: `demo-${city.id}-${service.slug}`,
+    id: `sample-${city.id}-${service.slug}`,
     city_id: city.id,
     city_name: city.name,
     category_slug: service.slug,
-    name: `[DEMO] ${city.name} ${service.name}`,
-    description: `Example of ${service.type} in ${city.name}. This is a fictional listing for the Xewa project demonstration.`,
+    name: `${serviceNames[service.slug][(city.id - 1) % serviceNames[service.slug].length]}, ${districtTownNames[city.name] || city.name}`,
+    description: `${service.type} Serving ${districtTownNames[city.name] || city.name} and nearby areas.`,
     phone: "",
     whatsapp: "",
-    locality: "District sample",
-    address: "Sample address only",
-    price_info: "Demo listing",
-    opening_hours: "Sample hours",
+    locality: districtTownNames[city.name] || city.name,
+    address: `Town centre, ${districtTownNames[city.name] || city.name}`,
+    price_info: service.price,
+    opening_hours: service.hours,
     status: "approved",
     is_verified: false,
     avg_rating: 0,
     review_count: 0,
     owner_id: null,
-    photos: [],
+    photos: [service.photo],
     created_at: "2026-11-13T00:00:00Z",
     is_demo: true
   }))
@@ -261,6 +284,7 @@ export const ALL_DEMO_LISTINGS = [
   })),
   ...DISTRICT_DEMO_LISTINGS
 ];
+
 export const INITIAL_DEMO_REPORTS = [
   {
     id: "rep-01",

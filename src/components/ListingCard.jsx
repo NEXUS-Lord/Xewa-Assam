@@ -85,7 +85,7 @@ export default function ListingCard({
 
       {/* Direct Contact Actions */}
       <div className="listing-actions-row">
-        {/* Call button */}
+        {!listing.is_demo && listing.phone && <>{/* Call button */}
         <a
           href={formatTelUrl(listing.phone)}
           className="btn-call"
@@ -124,7 +124,7 @@ export default function ListingCard({
           <Copy size={16} />
         </button>
 
-        {/* View full details */}
+        </>}{/* View full details */}
         <button
           className="btn-more-options"
           onClick={() => onOpenDetail(listing)}

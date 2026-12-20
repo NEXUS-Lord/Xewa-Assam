@@ -182,9 +182,7 @@ a {
   font-size: 22px;
   font-weight: 800;
   letter-spacing: -0.5px;
-  background: linear-gradient(135deg, #34d399 0%, #a7f3d0 50%, #facc15 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #f8faf6;
   line-height: 1.1;
 }
 
@@ -1518,8 +1516,7 @@ a {
 .brand-title {
   background: none;
   color: #f8faf6;
-  -webkit-background-clip: initial;
-  -webkit-text-fill-color: #f8faf6;
+  -webkit-text-fill-color: currentColor;
 }
 
 .brand-tagline {

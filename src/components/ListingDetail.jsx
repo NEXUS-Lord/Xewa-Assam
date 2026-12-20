@@ -246,7 +246,7 @@ export default function ListingDetail({
             )}
           </div>
 
-          {/* Desktop Phone display with Copy button */}
+          {!listing.is_demo && listing.phone && <>{/* Desktop Phone display with Copy button */}
           <div
             style={{
               display: "flex",
@@ -287,8 +287,8 @@ export default function ListingDetail({
             </button>
           </div>
 
-          {/* Sticky Bottom Actions */}
-          <div style={{ display: "flex", gap: "10px" }}>
+          </>}{/* Sticky Bottom Actions */}
+          {!listing.is_demo && listing.phone && <div style={{ display: "flex", gap: "10px" }}>
             <a
               href={formatTelUrl(listing.phone)}
               className="btn-call"
@@ -312,7 +312,7 @@ export default function ListingDetail({
                 <span>Chat on WhatsApp</span>
               </a>
             )}
-          </div>
+          </div>}
         </div>
       </div>
     </div>

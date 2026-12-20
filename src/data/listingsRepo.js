@@ -1,5 +1,6 @@
 import { getSupabaseClient, isSupabaseConfigured } from "../core/supabase";
-import { ALL_DEMO_LISTINGS } from "../core/mockData";
+import { ALL_DEMO_LISTINGS, DISTRICT_DEMO_LISTINGS } from "../core/mockData";
+import { CITIES } from "../core/constants";
 
 const LOCAL_STORAGE_KEY = "xewa_listings_store";
 
@@ -23,7 +24,7 @@ function withDistrictDemos(listings, cityId, { categorySlug = "all", locality = 
   const normalizedCityId = Number(cityId);
   const term = query.trim().toLowerCase();
   const localityTerm = locality.trim().toLowerCase();
-  const demos = ALL_DEMO_LISTINGS.filter(item => {
+  const demos = DISTRICT_DEMO_LISTINGS.filter(item => {
     if (item.city_id !== normalizedCityId || item.status !== "approved") return false;
     if (categorySlug && categorySlug !== "all" && item.category_slug !== categorySlug) return false;
     if (localityTerm && !item.locality.toLowerCase().includes(localityTerm)) return false;
@@ -51,6 +52,7 @@ export function normalizeListing(item) {
   return {
     ...item,
     photos,
+    city_name: item.city_name || CITIES.find(city => city.id === Number(item.city_id))?.name,
     category_slug: item.categories?.slug || item.category_slug
   };
 }

@@ -410,14 +410,12 @@ export default function App() {
           <span style={{
             fontSize: "20px",
             fontWeight: "800",
-            background: "linear-gradient(135deg, #34d399, #a7f3d0)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent"
+            color: "#a7f3d0"
           }}>{kAppName}</span>
           <span style={{ fontSize: "13px", color: "#64748b" }}>— {kAppTagline}</span>
         </div>
         <p style={{ fontSize: "13px", color: "#94a3b8", maxWidth: "480px", margin: "0 auto 14px", lineHeight: "1.6" }}>
-          A district-wide local service directory for Assam, with current listings focused on Tezpur and Nagaon.
+          Explore local services and clearly marked demo listings across Assam districts.
         </p>
         <div style={{
           width: "60px",

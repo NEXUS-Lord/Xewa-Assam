@@ -37,7 +37,6 @@ export default function ListingCard({
             }
           }}
         />
-        
         {listing.is_verified && (
           <div className="verified-badge">
             <CheckCircle size={13} fill="#ffffff" color="#059669" />
@@ -85,12 +84,16 @@ export default function ListingCard({
 
       {/* Direct Contact Actions */}
       <div className="listing-actions-row">
-        {!listing.is_demo && listing.phone && <>{/* Call button */}
+        {(listing.is_demo || listing.phone) && <>{/* Call button */}
         <a
-          href={formatTelUrl(listing.phone)}
+          href={listing.is_demo ? undefined : formatTelUrl(listing.phone)}
+          role={listing.is_demo ? "button" : undefined}
+          tabIndex={listing.is_demo ? 0 : undefined}
+          onKeyDown={e => { if (listing.is_demo && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onShowToast?.("Sample listing. No contact number is available.", "info"); } }}
           className="btn-call"
           title={`Call ${listing.phone}`}
           onClick={(e) => {
+            if (listing.is_demo) { e.preventDefault(); onShowToast?.("Sample listing. No contact number is available.", "info"); return; }
             // If on desktop where tel may not work, also copy number
             if (!/Mobi|Android/i.test(navigator.userAgent)) {
               copyPhoneNumber(e);
@@ -102,9 +105,13 @@ export default function ListingCard({
         </a>
 
         {/* WhatsApp button */}
-        {listing.phone && (
+        {(listing.is_demo || listing.phone) && (
           <a
-            href={formatWhatsAppUrl(listing.whatsapp || listing.phone, listing.name)}
+            href={listing.is_demo ? undefined : formatWhatsAppUrl(listing.whatsapp || listing.phone, listing.name)}
+            role={listing.is_demo ? "button" : undefined}
+            tabIndex={listing.is_demo ? 0 : undefined}
+            onClick={e => { if (listing.is_demo) { e.preventDefault(); onShowToast?.("Sample listing. WhatsApp is unavailable.", "info"); } }}
+            onKeyDown={e => { if (listing.is_demo && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onShowToast?.("Sample listing. WhatsApp is unavailable.", "info"); } }}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-whatsapp"
@@ -118,7 +125,7 @@ export default function ListingCard({
         {/* Copy phone button */}
         <button
           className="btn-more-options"
-          onClick={copyPhoneNumber}
+          onClick={e => listing.is_demo ? onShowToast?.("Sample listing. No contact number is available.", "info") : copyPhoneNumber(e)}
           title="Copy phone number"
         >
           <Copy size={16} />

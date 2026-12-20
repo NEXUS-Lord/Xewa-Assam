@@ -1,4 +1,5 @@
 import { CITIES } from "./constants";
+import samplePhotoCredits from "./samplePhotoCredits.json";
 export const INITIAL_DEMO_USERS = [
   {
     id: "usr-admin-01",
@@ -271,7 +272,8 @@ export const DISTRICT_DEMO_LISTINGS = CITIES.flatMap(city =>
     avg_rating: 0,
     review_count: 0,
     owner_id: null,
-    photos: [service.photo],
+    photos: [samplePhotoCredits[service.slug][city.id - 1].url],
+    photoCredit: samplePhotoCredits[service.slug][city.id - 1],
     created_at: "2026-11-13T00:00:00Z",
     is_demo: true
   }))

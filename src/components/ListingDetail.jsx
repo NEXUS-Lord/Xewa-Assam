@@ -179,6 +179,8 @@ export default function ListingDetail({
           )}
         </div>
 
+        {listing.photoCredit && <div style={{ padding: "5px 12px", fontSize: "11px", color: "#64748b" }}><a href={listing.photoCredit.source} target="_blank" rel="noreferrer">Photo: {listing.photoCredit.author} · {listing.photoCredit.license} · Source</a></div>}
+
         {/* Content Body */}
         <div className="modal-body">
           <h2 style={{ fontSize: "24px", fontWeight: "800", marginBottom: "8px", color: "#0f172a" }}>
@@ -288,9 +290,13 @@ export default function ListingDetail({
           </div>
 
           </>}{/* Sticky Bottom Actions */}
-          {!listing.is_demo && listing.phone && <div style={{ display: "flex", gap: "10px" }}>
+          {(listing.is_demo || listing.phone) && <div style={{ display: "flex", gap: "10px" }}>
             <a
-              href={formatTelUrl(listing.phone)}
+              href={listing.is_demo ? undefined : formatTelUrl(listing.phone)}
+              role={listing.is_demo ? "button" : undefined}
+              tabIndex={listing.is_demo ? 0 : undefined}
+              onClick={e => { if (listing.is_demo) { e.preventDefault(); onShowToast?.("Sample listing. No contact number is available.", "info"); } }}
+              onKeyDown={e => { if (listing.is_demo && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onShowToast?.("Sample listing. No contact number is available.", "info"); } }}
               className="btn-call"
               style={{ padding: "14px", fontSize: "15px" }}
               title="Call directly"
@@ -299,9 +305,13 @@ export default function ListingDetail({
               <span>Call Now</span>
             </a>
 
-            {listing.phone && (
+            {(listing.is_demo || listing.phone) && (
               <a
-                href={formatWhatsAppUrl(listing.whatsapp || listing.phone, listing.name)}
+                href={listing.is_demo ? undefined : formatWhatsAppUrl(listing.whatsapp || listing.phone, listing.name)}
+                role={listing.is_demo ? "button" : undefined}
+                tabIndex={listing.is_demo ? 0 : undefined}
+                onClick={e => { if (listing.is_demo) { e.preventDefault(); onShowToast?.("Sample listing. WhatsApp is unavailable.", "info"); } }}
+                onKeyDown={e => { if (listing.is_demo && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onShowToast?.("Sample listing. WhatsApp is unavailable.", "info"); } }}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-whatsapp"

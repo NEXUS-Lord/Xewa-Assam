@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { MapPin, Plus, User, Shield, ChevronDown, LogOut, CheckCircle2 } from "lucide-react";
 import { kAppName, kAppTagline, CITIES } from "../core/constants";
 
@@ -13,6 +13,33 @@ export default function Header({
   onOpenAdmin
 }) {
   const [cityDropdownOpen, setCityDropdownOpen] = useState(false);
+  const [districtSearch, setDistrictSearch] = useState("");
+  const districtMenuRef = useRef(null);
+  const filteredDistricts = CITIES.filter(city =>
+    city.name.toLowerCase().includes(districtSearch.trim().toLowerCase())
+  );
+
+  useEffect(() => {
+    if (!cityDropdownOpen) return;
+    const handleOutsideClick = event => {
+      if (!districtMenuRef.current?.contains(event.target)) {
+        setCityDropdownOpen(false);
+        setDistrictSearch("");
+      }
+    };
+    const handleEscape = event => {
+      if (event.key === "Escape") {
+        setCityDropdownOpen(false);
+        setDistrictSearch("");
+      }
+    };
+    document.addEventListener("pointerdown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [cityDropdownOpen]);
 
   return (
     <header className="navbar">
@@ -26,11 +53,16 @@ export default function Header({
 
       <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
         {/* City Switcher */}
-        <div style={{ position: "relative" }}>
+        <div ref={districtMenuRef} style={{ position: "relative" }}>
           <button
             className="city-pill"
-            onClick={() => setCityDropdownOpen(!cityDropdownOpen)}
-            title="Switch City"
+            onClick={() => {
+              setCityDropdownOpen(open => !open);
+              setDistrictSearch("");
+            }}
+            aria-expanded={cityDropdownOpen}
+            aria-controls="district-menu"
+            title="Switch district"
           >
             <MapPin size={15} color="#34d399" />
             <span>{selectedCity.name}</span>
@@ -39,50 +71,66 @@ export default function Header({
 
           {cityDropdownOpen && (
             <div
+              id="district-menu"
               style={{
-                position: "absolute",
-                top: "115%",
-                left: 0,
-                background: "rgba(15, 23, 42, 0.95)",
-                backdropFilter: "blur(16px)",
-                border: "1px solid rgba(255,255,255,0.1)",
-                borderRadius: "14px",
-                boxShadow: "0 16px 40px rgba(0,0,0,0.35)",
-                padding: "6px",
-                zIndex: 200,
-                minWidth: "220px",
-                maxHeight: "min(70vh, 480px)",
-                overflowY: "auto",
-                animation: "slideUp 0.15s ease-out"
+                position: "absolute", top: "115%", left: 0,
+                width: "min(260px, 75vw)", background: "#142130",
+                border: "1px solid rgba(255,255,255,0.12)",
+                borderRadius: "14px", boxShadow: "0 16px 40px rgba(0,0,0,0.35)",
+                padding: "10px", zIndex: 200, animation: "slideUp 0.15s ease-out"
               }}
             >
-              <div style={{ padding: "6px 10px", fontSize: "11px", fontWeight: "700", color: "#64748b", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+              <label htmlFor="district-search" style={{ display: "block", padding: "3px 2px 8px", fontSize: "11px", fontWeight: 700, color: "#a4b6c7", textTransform: "uppercase", letterSpacing: "0.5px" }}>
                 Select District
-              </div>
-              {CITIES.map(c => (
-                <button
-                  key={c.id}
-                  onClick={() => {
-                    onSelectCity(c);
+              </label>
+              <input
+                id="district-search"
+                autoFocus
+                type="search"
+                placeholder="Type a letter or district name"
+                value={districtSearch}
+                onChange={event => setDistrictSearch(event.target.value)}
+                onKeyDown={event => {
+                  if (event.key === "Escape") {
                     setCityDropdownOpen(false);
-                  }}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    width: "100%",
-                    padding: "8px 12px",
-                    borderRadius: "8px",
-                    fontSize: "13px",
-                    fontWeight: "600",
-                    color: selectedCity.id === c.id ? "#34d399" : "#cbd5e1",
-                    background: selectedCity.id === c.id ? "rgba(16,185,129,0.12)" : "transparent"
-                  }}
-                >
-                  <span>{c.name}</span>
-                  {selectedCity.id === c.id && <CheckCircle2 size={14} color="#34d399" />}
-                </button>
-              ))}
+                  } else if (event.key === "Enter" && filteredDistricts.length) {
+                    event.preventDefault();
+                    onSelectCity(filteredDistricts[0]);
+                    setCityDropdownOpen(false);
+                    setDistrictSearch("");
+                  }
+                }}
+                style={{
+                  width: "100%", boxSizing: "border-box", padding: "9px 10px",
+                  border: "1px solid #486075", borderRadius: "8px", background: "#203247",
+                  color: "#f1f5f9", fontSize: "13px", marginBottom: "8px"
+                }}
+              />
+              <div style={{ maxHeight: "min(50vh, 390px)", overflowY: "auto" }}>
+                {filteredDistricts.length === 0 && (
+                  <p role="status" style={{ padding: "8px", color: "#cbd5e1", fontSize: "13px" }}>No districts found.</p>
+                )}
+                {filteredDistricts.map(c => (
+                  <button
+                    key={c.id}
+                    onClick={() => {
+                      onSelectCity(c);
+                      setCityDropdownOpen(false);
+                      setDistrictSearch("");
+                    }}
+                    style={{
+                      display: "flex", alignItems: "center", justifyContent: "space-between",
+                      width: "100%", padding: "8px 12px", borderRadius: "8px",
+                      fontSize: "13px", fontWeight: 600,
+                      color: selectedCity.id === c.id ? "#34d399" : "#cbd5e1",
+                      background: selectedCity.id === c.id ? "rgba(16,185,129,0.12)" : "transparent"
+                    }}
+                  >
+                    <span>{c.name}</span>
+                    {selectedCity.id === c.id && <CheckCircle2 size={14} color="#34d399" />}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
         </div>

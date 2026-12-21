@@ -482,6 +482,7 @@ export default function App() {
           onLogout={handleLogout}
           onOpenAdmin={() => setAdminModalOpen(true)}
           onOpenDetail={(lst) => setActiveListingDetail(lst)}
+          onListingsChanged={loadListings}
           onShowToast={showToast}
         />
       )}

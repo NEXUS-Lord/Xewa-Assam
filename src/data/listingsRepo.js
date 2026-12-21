@@ -300,12 +300,13 @@ export const listingsRepo = {
           .from("listings")
           .update(updates)
           .eq("id", id)
-          .select()
+          .select("*, listing_photos(storage_path)")
           .single();
         if (error) throw error;
-        return { data, error: null };
+        return { data: normalizeListing(data), error: null };
       } catch (err) {
         console.warn("Supabase update error:", err.message);
+        return { data: null, error: err.message || "Failed to update listing." };
       }
     }
 

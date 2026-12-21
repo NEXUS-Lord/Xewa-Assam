@@ -191,7 +191,7 @@ export default function AdminDashboard({
             >
               <Database size={15} />
             </button>
-            <button className="btn-icon" onClick={loadData} title="Refresh data">
+            <button className="btn-icon" onClick={loadData} title="Refresh data" style={{ color: "#334155", background: "#f1f5f9" }}>
               <RefreshCw size={15} />
             </button>
             <button className="modal-close-btn" onClick={onClose}>
@@ -452,9 +452,10 @@ export default function AdminDashboard({
 
                       <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                         <button
-                          onClick={() => onOpenListingDetail(listing)}
+                          onClick={() => { onClose(); onOpenListingDetail(listing); }}
                           className="btn-icon"
                           title="Preview details"
+                          style={{ color: "#334155", background: "#f1f5f9", border: "1px solid #e2e8f0" }}
                         >
                           <Eye size={16} />
                         </button>
@@ -844,13 +845,19 @@ export default function AdminDashboard({
                   </div>
 
                   <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                    <button className="btn-icon" onClick={() => onOpenListingDetail(lst)}>
+                    <button
+                      className="btn-icon"
+                      onClick={() => { onClose(); onOpenListingDetail(lst); }}
+                      title="Preview listing"
+                      style={{ color: "#334155", background: "#f1f5f9", border: "1px solid #e2e8f0" }}
+                    >
                       <Eye size={15} />
                     </button>
                     <button
                       className="btn-icon"
                       onClick={() => handleDeleteListing(lst.id)}
-                      style={{ color: "#ef4444" }}
+                      title="Delete listing"
+                      style={{ color: "#ef4444", background: "#fef2f2", border: "1px solid #fecaca" }}
                     >
                       <Trash2 size={15} />
                     </button>

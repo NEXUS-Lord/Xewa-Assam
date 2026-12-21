@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { X, Upload, Plus, Trash2, CheckCircle2, AlertCircle, Sparkles, MessageSquare } from "lucide-react";
 import { CITIES, CATEGORIES, isValidIndianPhone, cleanPhone } from "../core/constants";
 import { listingsRepo } from "../data/listingsRepo";
@@ -29,6 +29,7 @@ export default function SuggestModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const submittingRef = useRef(false);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -80,6 +81,8 @@ export default function SuggestModal({
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (submittingRef.current) return;
+
     if (!formData.name.trim()) {
       setErrorMsg("Please enter the business or service name.");
       return;
@@ -100,6 +103,7 @@ export default function SuggestModal({
       return;
     }
 
+    submittingRef.current = true;
     setIsSubmitting(true);
     setErrorMsg("");
 
@@ -122,17 +126,27 @@ export default function SuggestModal({
       photos: photos
     };
 
-    const { data, error } = await listingsRepo.createListing(payload, currentUser);
-    setIsSubmitting(false);
+    try {
+      const { data, error } = await listingsRepo.createListing(payload, currentUser);
 
-    if (error) {
-      setErrorMsg(error);
+      if (error) {
+        submittingRef.current = false;
+        setIsSubmitting(false);
+        setErrorMsg(error);
+        return;
+      }
+
       // Trigger automated background email alert to Admin
       sendAdminListingEmailAlert(payload, currentUser);
 
       setSubmittedSuccess(true);
       onShowToast?.("Listing submitted! An automated email alert has been sent to Admin. 📋", "success");
       onSuccess?.();
+      onClose?.();
+    } catch (err) {
+      submittingRef.current = false;
+      setIsSubmitting(false);
+      setErrorMsg(err?.message || "Failed to submit listing. Please try again.");
     }
   };
 

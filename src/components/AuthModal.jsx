@@ -55,7 +55,7 @@ export default function AuthModal({
     setLoading(true);
     setErrorMsg("");
 
-    const { data, error } = await authRepo.signup({
+    const { data, error, needsEmailConfirmation } = await authRepo.signup({
       email: email.trim(),
       password,
       full_name: fullName.trim(),
@@ -76,6 +76,16 @@ export default function AuthModal({
 
       // Trigger automated background email alert to Admin
       sendAdminSignupEmailAlert(userPayload);
+
+      if (needsEmailConfirmation) {
+        onShowToast?.(
+          "Account created! Please verify your email from your inbox, then sign in. Admin has been notified. 📧",
+          "success"
+        );
+        setTab("login");
+        setPassword("");
+        return;
+      }
 
       onShowToast?.("Account created! An automated email alert has been sent to Admin for review. 🚀", "success");
       onLoginSuccess(data);

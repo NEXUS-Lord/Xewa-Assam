@@ -36,20 +36,68 @@ export const authRepo = {
     const supabase = getSupabaseClient();
     if (supabase && isSupabaseConfigured()) {
       try {
+        const { data: sessionData } = await supabase.auth.getSession();
+        if (!sessionData?.session?.user) {
+          return {
+            data: null,
+            error: "Session expired or email not confirmed yet. Please log out and sign in again.",
+            needsSignIn: true
+          };
+        }
+
         const { data, error } = await supabase
           .from("profiles")
           .select("id, full_name, email, phone, whatsapp, role, approved, created_at")
           .eq("id", userId)
           .single();
         if (error) throw error;
-        return { data, error: null };
+        return { data, error: null, needsSignIn: false };
       } catch (err) {
-        console.warn("fetchUserProfile fallback:", err.message);
+        console.warn("fetchUserProfile error:", err.message);
+        return { data: null, error: err.message, needsSignIn: false };
       }
     }
 
     const local = getLocalUsers().find(u => u.id === userId);
-    return { data: local || null, error: local ? null : "User not found" };
+    return { data: local || null, error: local ? null : "User not found", needsSignIn: false };
+  },
+
+  async syncCurrentUserProfile() {
+    const supabase = getSupabaseClient();
+    const cached = this.getCurrentSessionUser();
+    if (supabase && isSupabaseConfigured()) {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const sessionUser = sessionData?.session?.user;
+      if (!sessionUser) {
+        return {
+          data: cached,
+          error: cached ? "Session missing. Please log out and sign in again." : null,
+          needsSignIn: Boolean(cached)
+        };
+      }
+
+      const { data: profile, error } = await this.fetchUserProfile(sessionUser.id);
+      if (error || !profile) {
+        return { data: cached, error: error || "Could not load profile", needsSignIn: false };
+      }
+
+      const userObj = {
+        id: sessionUser.id,
+        email: sessionUser.email,
+        full_name: profile.full_name || sessionUser.user_metadata?.full_name || "User",
+        phone: profile.phone || sessionUser.user_metadata?.phone || "",
+        whatsapp: profile.whatsapp || sessionUser.user_metadata?.whatsapp || profile.phone || "",
+        role: profile.role || "user",
+        approved: Boolean(profile.approved)
+      };
+      localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(userObj));
+      return { data: userObj, error: null, needsSignIn: false };
+    }
+
+    if (!cached) return { data: null, error: null, needsSignIn: false };
+    const local = getLocalUsers().find(u => u.id === cached.id) || cached;
+    localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(local));
+    return { data: local, error: null, needsSignIn: false };
   },
 
   async login(email, password) {
@@ -118,8 +166,11 @@ export const authRepo = {
           role: "user",
           approved: false
         };
-        localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(userObj));
-        return { data: userObj, error: null };
+        const needsEmailConfirmation = !authData.session;
+        if (!needsEmailConfirmation) {
+          localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(userObj));
+        }
+        return { data: userObj, error: null, needsEmailConfirmation };
       } catch (err) {
         return { data: null, error: err.message };
       }
@@ -191,6 +242,7 @@ export const authRepo = {
         return { error: null };
       } catch (err) {
         console.warn("RPC set_user_approval failed:", err.message);
+        return { error: err.message || "Failed to update user approval in Supabase." };
       }
     }
 
@@ -227,8 +279,15 @@ export const authRepo = {
     const supabase = getSupabaseClient();
     if (supabase && isSupabaseConfigured()) {
       const { data } = supabase.auth.onAuthStateChange(async (event, session) => {
-        if (session?.user && (event === "SIGNED_IN" || event === "USER_UPDATED")) {
+        if (
+          session?.user &&
+          (event === "INITIAL_SESSION" ||
+            event === "SIGNED_IN" ||
+            event === "TOKEN_REFRESHED" ||
+            event === "USER_UPDATED")
+        ) {
           const { data: profile } = await this.fetchUserProfile(session.user.id);
+          if (!profile) return;
           const userObj = {
             id: session.user.id,
             email: session.user.email,
@@ -236,7 +295,7 @@ export const authRepo = {
             phone: profile?.phone || session.user.user_metadata?.phone || "",
             whatsapp: profile?.whatsapp || session.user.user_metadata?.whatsapp || profile?.phone || "",
             role: profile?.role || "user",
-            approved: profile?.approved ?? false
+            approved: Boolean(profile?.approved)
           };
           localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(userObj));
           callback(event, userObj);

@@ -13,8 +13,21 @@ export default function PendingApprovalModal({
 
   const handleRefresh = async () => {
     setChecking(true);
-    const { data } = await authRepo.fetchUserProfile(currentUser.id);
+    const { data, error, needsSignIn } = await authRepo.fetchUserProfile(currentUser.id);
     setChecking(false);
+
+    if (needsSignIn) {
+      onShowToast?.(
+        "Your session needs to be refreshed. Please tap Log Out and sign in again with your email & password.",
+        "error"
+      );
+      return;
+    }
+
+    if (error) {
+      onShowToast?.(`Could not check status: ${error}`, "error");
+      return;
+    }
 
     if (data?.approved || data?.role === "admin") {
       const updatedUser = { ...currentUser, ...data, approved: true };

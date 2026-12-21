@@ -105,9 +105,22 @@ export default function App() {
       } catch (e) {}
     }
 
+    // Refresh cached user profile from Supabase on load so approvals reflect immediately
+    authRepo.syncCurrentUserProfile().then(({ data, error }) => {
+      if (!error && data) {
+        setCurrentUser(data);
+        if (data.approved || data.role === "admin") {
+          setPendingApprovalModalOpen(false);
+        }
+      }
+    });
+
     const sub = authRepo.subscribeToAuthChanges((event, user) => {
       if (user) {
         setCurrentUser(user);
+        if (user.approved || user.role === "admin") {
+          setPendingApprovalModalOpen(false);
+        }
       } else if (event === "SIGNED_OUT") {
         setCurrentUser(null);
       }

@@ -22,26 +22,27 @@ import {
 
 export default function AdminDashboard({
   currentUser,
+  initialData,
   onClose,
   onOpenListingDetail,
   onOpenSupabaseConfig,
   onShowToast
 }) {
   const [activeTab, setActiveTab] = useState("pending"); // 'pending' | 'users' | 'reports' | 'allListings'
-  const [pendingListings, setPendingListings] = useState([]);
-  const [allListings, setAllListings] = useState([]);
-  const [users, setUsers] = useState([]);
+  const [pendingListings, setPendingListings] = useState(() => initialData?.pendingListings || []);
+  const [allListings, setAllListings] = useState(() => initialData?.allListings || []);
+  const [users, setUsers] = useState(() => initialData?.users || []);
   const [userSubTab, setUserSubTab] = useState("pendingUsers"); // 'pendingUsers' | 'approvedUsers'
-  const [reports, setReports] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [reports, setReports] = useState(() => initialData?.reports || []);
+  const [loading, setLoading] = useState(() => !initialData?.loaded);
   const [adminPhone, setAdminPhone] = useState(() => getAdminWhatsApp());
   const [adminPhoneInput, setAdminPhoneInput] = useState(() => getAdminWhatsApp());
   const [emailConfig, setEmailConfig] = useState(() => getEmailConfig());
   const [showEmailSettings, setShowEmailSettings] = useState(false);
   const [sendingTestEmail, setSendingTestEmail] = useState(false);
 
-  const loadData = async () => {
-    setLoading(true);
+  const loadData = async (showSpinner = false) => {
+    if (showSpinner) setLoading(true);
     try {
       const [pendingRes, allRes, usersRes, reportsRes] = await Promise.all([
         listingsRepo.getAdminPendingListings(),
@@ -61,7 +62,7 @@ export default function AdminDashboard({
   };
 
   useEffect(() => {
-    loadData();
+    loadData(!initialData?.loaded);
   }, []);
 
   const handleApproveListing = async (listingId) => {

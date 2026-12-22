@@ -71,6 +71,13 @@ export default function App() {
   // Toast notifications
   const [toasts, setToasts] = useState([]);
   const [pendingAdminCount, setPendingAdminCount] = useState(0);
+  const [adminCache, setAdminCache] = useState({
+    pendingListings: [],
+    allListings: [],
+    users: [],
+    reports: [],
+    loaded: false
+  });
 
   const showToast = (message, type = "success") => {
     const id = Date.now();
@@ -80,18 +87,23 @@ export default function App() {
     }, 4000);
   };
 
-  // Check pending admin items (pending users + open reports + pending listings)
+  // Check and preload admin portal data (pending users + open reports + pending listings)
   useEffect(() => {
     if (currentUser?.role === "admin") {
       Promise.all([
         authRepo.getAllProfiles(),
         reportsRepo.getReports(),
-        listingsRepo.getAdminPendingListings()
-      ]).then(([usersRes, reportsRes, pendingRes]) => {
-        const pendingUsers = (usersRes?.data || []).filter(u => !u.approved && u.role !== "admin").length;
-        const openReports = (reportsRes?.data || []).filter(r => r.status === "open").length;
-        const pendingListings = (pendingRes?.data || []).length;
-        setPendingAdminCount(pendingUsers + openReports + pendingListings);
+        listingsRepo.getAdminPendingListings(),
+        listingsRepo.getAllAdminListings()
+      ]).then(([usersRes, reportsRes, pendingRes, allRes]) => {
+        const users = usersRes?.data || [];
+        const reports = reportsRes?.data || [];
+        const pendingListings = pendingRes?.data || [];
+        const allListings = allRes?.data || [];
+        setAdminCache({ pendingListings, allListings, users, reports, loaded: true });
+        const pendingUsers = users.filter(u => !u.approved && u.role !== "admin").length;
+        const openReports = reports.filter(r => r.status === "open").length;
+        setPendingAdminCount(pendingUsers + openReports + pendingListings.length);
       }).catch(() => {
         setPendingAdminCount(0);
       });
@@ -497,6 +509,7 @@ export default function App() {
       {adminModalOpen && (
         <AdminDashboard
           currentUser={currentUser}
+          initialData={adminCache}
           onClose={() => setAdminModalOpen(false)}
           onOpenListingDetail={(lst) => setActiveListingDetail(lst)}
           onOpenSupabaseConfig={() => setSupabaseConfigOpen(true)}

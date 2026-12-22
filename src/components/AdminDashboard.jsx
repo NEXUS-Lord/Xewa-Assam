@@ -33,7 +33,7 @@ export default function AdminDashboard({
   const [users, setUsers] = useState([]);
   const [userSubTab, setUserSubTab] = useState("pendingUsers"); // 'pendingUsers' | 'approvedUsers'
   const [reports, setReports] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [adminPhone, setAdminPhone] = useState(() => getAdminWhatsApp());
   const [adminPhoneInput, setAdminPhoneInput] = useState(() => getAdminWhatsApp());
   const [emailConfig, setEmailConfig] = useState(() => getEmailConfig());
@@ -746,7 +746,12 @@ export default function AdminDashboard({
           {/* 3. Reports Queue */}
           {activeTab === "reports" && (
             <div>
-              {reports.length === 0 ? (
+              {loading ? (
+                <div style={{ textAlign: "center", padding: "48px 20px", color: "#64748b" }}>
+                  <RefreshCw size={24} className="spin-animation" style={{ margin: "0 auto 10px", color: "#059669" }} />
+                  <div style={{ fontSize: "13px", fontWeight: "600" }}>Loading reports...</div>
+                </div>
+              ) : reports.length === 0 ? (
                 <div className="empty-state">
                   <ShieldCheck size={40} color="#059669" style={{ marginBottom: "8px" }} />
                   <div className="empty-state-title">No community reports</div>

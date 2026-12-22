@@ -7,6 +7,7 @@ import {
 import { kAppName, kAppTagline, CITIES, CATEGORIES } from "./core/constants";
 import { listingsRepo } from "./data/listingsRepo";
 import { authRepo } from "./data/authRepo";
+import { reportsRepo } from "./data/reportsRepo";
 import Header from "./components/Header";
 import ListingCard from "./components/ListingCard";
 import ListingDetail from "./components/ListingDetail";
@@ -79,14 +80,20 @@ export default function App() {
     }, 4000);
   };
 
-  // Check pending user approvals for admin
+  // Check pending admin items (pending users + open reports + pending listings)
   useEffect(() => {
     if (currentUser?.role === "admin") {
-      authRepo.getAllProfiles().then(({ data }) => {
-        if (data) {
-          const pending = data.filter(u => !u.approved && u.role !== "admin");
-          setPendingAdminCount(pending.length);
-        }
+      Promise.all([
+        authRepo.getAllProfiles(),
+        reportsRepo.getReports(),
+        listingsRepo.getAdminPendingListings()
+      ]).then(([usersRes, reportsRes, pendingRes]) => {
+        const pendingUsers = (usersRes?.data || []).filter(u => !u.approved && u.role !== "admin").length;
+        const openReports = (reportsRes?.data || []).filter(r => r.status === "open").length;
+        const pendingListings = (pendingRes?.data || []).length;
+        setPendingAdminCount(pendingUsers + openReports + pendingListings);
+      }).catch(() => {
+        setPendingAdminCount(0);
       });
     } else {
       setPendingAdminCount(0);

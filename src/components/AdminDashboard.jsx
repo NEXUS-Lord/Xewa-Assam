@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import {
-  X, Shield, CheckCircle, XCircle, AlertTriangle, Users,
+  X, Shield, ShieldCheck, CheckCircle, XCircle, AlertTriangle, Users,
   ListFilter, Plus, RefreshCw, Trash2, Eye, ShieldAlert, Check, Database, MessageSquare, Mail, Send
 } from "lucide-react";
 import { listingsRepo } from "../data/listingsRepo";
@@ -766,7 +766,7 @@ export default function AdminDashboard({
                     >
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "6px" }}>
                         <div style={{ fontSize: "14px", fontWeight: "700", color: "#0f172a" }}>
-                          Listing: <strong>{rep.listing_name}</strong>
+                          Listing: <strong>{rep.listing_name || rep.listings?.name || "Unknown listing"}</strong>
                         </div>
                         <span style={{
                           fontSize: "11px",
@@ -776,7 +776,7 @@ export default function AdminDashboard({
                           background: rep.status === "open" ? "#fee2e2" : "#ecfdf5",
                           color: rep.status === "open" ? "#b91c1c" : "#047857"
                         }}>
-                          {rep.status.toUpperCase()}
+                          {(rep.status || "open").toUpperCase()}
                         </span>
                       </div>
 

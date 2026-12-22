@@ -1,5 +1,5 @@
 import React from "react";
-import { Phone, MessageSquare, MapPin, CheckCircle, Star, MoreVertical, Copy, Share2 } from "lucide-react";
+import { Phone, MessageSquare, MapPin, CheckCircle, Star, MoreVertical, Copy, Share2, Flag } from "lucide-react";
 import { formatWhatsAppUrl, formatTelUrl, cleanPhone } from "../core/constants";
 
 export default function ListingCard({
@@ -85,53 +85,63 @@ export default function ListingCard({
       {/* Direct Contact Actions */}
       <div className="listing-actions-row">
         {(listing.is_demo || listing.phone) && <>{/* Call button */}
-        <a
-          href={listing.is_demo ? undefined : formatTelUrl(listing.phone)}
-          role={listing.is_demo ? "button" : undefined}
-          tabIndex={listing.is_demo ? 0 : undefined}
-          onKeyDown={e => { if (listing.is_demo && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onShowToast?.("Sample listing. No contact number is available.", "info"); } }}
-          className="btn-call"
-          title={`Call ${listing.phone}`}
-          onClick={(e) => {
-            if (listing.is_demo) { e.preventDefault(); onShowToast?.("Sample listing. No contact number is available.", "info"); return; }
-            // If on desktop where tel may not work, also copy number
-            if (!/Mobi|Android/i.test(navigator.userAgent)) {
-              copyPhoneNumber(e);
-            }
-          }}
-        >
-          <Phone size={15} color="#0284c7" />
-          <span>Call</span>
-        </a>
-
-        {/* WhatsApp button */}
-        {(listing.is_demo || listing.phone) && (
           <a
-            href={listing.is_demo ? undefined : formatWhatsAppUrl(listing.whatsapp || listing.phone, listing.name)}
+            href={listing.is_demo ? undefined : formatTelUrl(listing.phone)}
             role={listing.is_demo ? "button" : undefined}
             tabIndex={listing.is_demo ? 0 : undefined}
-            onClick={e => { if (listing.is_demo) { e.preventDefault(); onShowToast?.("Sample listing. WhatsApp is unavailable.", "info"); } }}
-            onKeyDown={e => { if (listing.is_demo && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onShowToast?.("Sample listing. WhatsApp is unavailable.", "info"); } }}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-whatsapp"
-            title="Chat on WhatsApp"
+            onKeyDown={e => { if (listing.is_demo && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onShowToast?.("Sample listing. No contact number is available.", "info"); } }}
+            className="btn-call"
+            title={`Call ${listing.phone}`}
+            onClick={(e) => {
+              if (listing.is_demo) { e.preventDefault(); onShowToast?.("Sample listing. No contact number is available.", "info"); return; }
+              // If on desktop where tel may not work, also copy number
+              if (!/Mobi|Android/i.test(navigator.userAgent)) {
+                copyPhoneNumber(e);
+              }
+            }}
           >
-            <MessageSquare size={15} />
-            <span>WhatsApp</span>
+            <Phone size={15} color="#0284c7" />
+            <span>Call</span>
           </a>
-        )}
 
-        {/* Copy phone button */}
+          {/* WhatsApp button */}
+          {(listing.is_demo || listing.phone) && (
+            <a
+              href={listing.is_demo ? undefined : formatWhatsAppUrl(listing.whatsapp || listing.phone, listing.name)}
+              role={listing.is_demo ? "button" : undefined}
+              tabIndex={listing.is_demo ? 0 : undefined}
+              onClick={e => { if (listing.is_demo) { e.preventDefault(); onShowToast?.("Sample listing. WhatsApp is unavailable.", "info"); } }}
+              onKeyDown={e => { if (listing.is_demo && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onShowToast?.("Sample listing. WhatsApp is unavailable.", "info"); } }}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-whatsapp"
+              title="Chat on WhatsApp"
+            >
+              <MessageSquare size={15} />
+              <span>WhatsApp</span>
+            </a>
+          )}
+
+          {/* Copy phone button */}
+          <button
+            className="btn-more-options"
+            onClick={e => listing.is_demo ? onShowToast?.("Sample listing. No contact number is available.", "info") : copyPhoneNumber(e)}
+            title="Copy phone number"
+          >
+            <Copy size={16} />
+          </button>
+
+        </>}{/* Report listing */}
         <button
           className="btn-more-options"
-          onClick={e => listing.is_demo ? onShowToast?.("Sample listing. No contact number is available.", "info") : copyPhoneNumber(e)}
-          title="Copy phone number"
+          onClick={(e) => { e.stopPropagation(); onReport?.(listing); }}
+          title="Report incorrect info"
+          style={{ color: "#dc2626" }}
         >
-          <Copy size={16} />
+          <Flag size={15} />
         </button>
 
-        </>}{/* View full details */}
+        {/* View full details */}
         <button
           className="btn-more-options"
           onClick={() => onOpenDetail(listing)}

@@ -47,20 +47,46 @@ export default function ListingDetail({
             </span>
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             <button
-              className="btn-icon"
               onClick={() => onShare(listing)}
               title="Share listing"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+                padding: "7px 10px",
+                borderRadius: "999px",
+                background: "#f1f5f9",
+                color: "#334155",
+                border: "1px solid #e2e8f0",
+                fontSize: "12px",
+                fontWeight: "600",
+                cursor: "pointer"
+              }}
             >
-              <Share2 size={16} />
+              <Share2 size={15} />
+              <span>Share</span>
             </button>
             <button
-              className="btn-icon"
               onClick={() => onReport(listing)}
               title="Report incorrect info"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+                padding: "7px 10px",
+                borderRadius: "999px",
+                background: "#fef2f2",
+                color: "#dc2626",
+                border: "1px solid #fecaca",
+                fontSize: "12px",
+                fontWeight: "700",
+                cursor: "pointer"
+              }}
             >
-              <Flag size={16} />
+              <Flag size={15} />
+              <span>Report</span>
             </button>
             <button className="modal-close-btn" onClick={onClose}>
               <X size={18} />

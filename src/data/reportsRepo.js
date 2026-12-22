@@ -25,17 +25,35 @@ export const reportsRepo = {
     const supabase = getSupabaseClient();
     if (supabase && isSupabaseConfigured()) {
       try {
-        const { data, error } = await supabase.from("reports").insert({
+        // NOTE: Do NOT chain .select().single() here!
+        // Non-admin contributors have INSERT permission on reports,
+        // but SELECT is restricted to admins by RLS.
+        const { error } = await supabase.from("reports").insert({
           listing_id: listingId,
           user_id: userId,
           reason,
           details: details || "",
           status: "open"
-        }).select().single();
-        if (error) throw error;
-        return { data, error: null };
+        });
+        if (error) {
+          console.error("Supabase report insert failed:", error.message);
+          return { data: null, error: error.message || "Failed to submit report" };
+        }
+        return {
+          data: {
+            listing_id: listingId,
+            listing_name: listingName,
+            user_id: userId,
+            user_name: userName,
+            reason,
+            details: details || "",
+            status: "open"
+          },
+          error: null
+        };
       } catch (err) {
-        console.warn("Supabase report insert fallback:", err.message);
+        console.error("Supabase report insert error:", err.message);
+        return { data: null, error: err.message || "Failed to submit report" };
       }
     }
 
@@ -62,12 +80,32 @@ export const reportsRepo = {
       try {
         const { data, error } = await supabase
           .from("reports")
-          .select("*, listings(name, phone)")
+          .select("*, listings(name, phone), profiles(full_name)")
           .order("created_at", { ascending: false });
         if (error) throw error;
-        return { data, error: null };
+        const normalized = (data || []).map(r => ({
+          ...r,
+          listing_name: r.listing_name || r.listings?.name || "Unknown listing",
+          user_name: r.user_name || r.profiles?.full_name || "Community member"
+        }));
+        return { data: normalized, error: null };
       } catch (err) {
-        console.warn("Supabase reports query fallback:", err.message);
+        console.warn("Supabase joined reports query failed, trying simple query:", err.message);
+        try {
+          const { data, error } = await supabase
+            .from("reports")
+            .select("*, listings(name, phone)")
+            .order("created_at", { ascending: false });
+          if (error) throw error;
+          const normalized = (data || []).map(r => ({
+            ...r,
+            listing_name: r.listing_name || r.listings?.name || "Unknown listing"
+          }));
+          return { data: normalized, error: null };
+        } catch (err2) {
+          console.error("Supabase reports query failed:", err2.message);
+          return { data: [], error: err2.message };
+        }
       }
     }
 
@@ -84,10 +122,10 @@ export const reportsRepo = {
           .eq("id", reportId)
           .select()
           .single();
-        if (error) throw error;
+        if (error) return { data: null, error: error.message };
         return { data, error: null };
       } catch (err) {
-        console.warn("Supabase resolveReport fallback:", err.message);
+        return { data: null, error: err.message };
       }
     }
 
